@@ -49,7 +49,7 @@
   .trenner div { flex: 1; height: 1px; background: #1F2630; }
   .trenner span { font-size: 12px; color: var(--pacs-schrift-gedaempft); }
 
-  .sozial { display: flex; gap: 10px; opacity: .45; }
+  .sozial { display: flex; gap: 10px; margin-bottom: 10px; }
   .sozial button {
     flex: 1;
     background: var(--pacs-flaeche);
@@ -61,6 +61,9 @@
     padding: 10px;
     cursor: default;
   }
+  .sozial button.an { cursor: pointer; color: var(--pacs-schrift-hell); }
+  .sozial button.an:hover { border-color: var(--pacs-rand-grauviolett); }
+  .sozial button.aus { opacity: .45; }
   .spaeter { font-size: 12px; color: var(--pacs-schrift-gedaempft); margin-top: 8px; }
 
   .ohne {
@@ -122,10 +125,11 @@
     <div class="trenner"><div></div><span>oder</span><div></div></div>
 
     <div class="sozial">
-      <button type="button" disabled> Apple</button>
-      <button type="button" disabled>ⓖ Google</button>
+      <button type="button" class="an" id="knopf-apple"> Mit Apple anmelden</button>
     </div>
-    <p class="spaeter">kommt später dazu</p>
+    <div class="sozial">
+      <button type="button" class="aus" disabled>ⓖ Mit Google (kommt bald)</button>
+    </div>
 
     <button class="ohne" id="knopf-ohne">Ohne Konto weitermachen</button>
   </main>
@@ -343,6 +347,15 @@
 
   $("knopf-ohne").onclick = () => {
     melde("Alles klar – die PaCs-Apps kannst du auch ohne Konto nutzen.", "gut");
+  };
+
+  $("knopf-apple").onclick = async () => {
+    melde("Weiter zu Apple …");
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: "apple",
+      options: { redirectTo: window.location.href.split("#")[0] }
+    });
+    if (error) melde("Apple-Anmeldung hat nicht geklappt: " + error.message, "fehler");
   };
 
   sb.auth.onAuthStateChange((ereignis, sitzung) => {
