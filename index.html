@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PaCs-Konto</title>
+<link rel="stylesheet" href="stil.css">
+<style>
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body.pacs-seite { min-height: 100vh; display: flex; }
+  .karte { margin: auto; }
+
+  .karte {
+    position: relative;
+    width: 100%;
+    max-width: 360px;
+    padding: 40px 28px 28px;
+    box-sizing: border-box;
+    text-align: center;
+  }
+  .logo { width: 84px; height: auto; margin-bottom: 8px; filter: invert(1); }
+  h1 { font-size: 22px; font-weight: 500; margin: 0 0 8px; }
+  .unter { font-size: 14px; color: var(--pacs-schrift-neben); line-height: 1.5; margin: 0 0 26px; }
+
+  .feld {
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--pacs-flaeche);
+    border: 1px solid #2A3340;
+    border-radius: 8px;
+    color: var(--pacs-schrift-hell);
+    font-size: 15px;
+    font-family: inherit;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .feld::placeholder { color: var(--pacs-schrift-gedaempft); }
+  .feld:focus { outline: none; border-color: var(--pacs-rand-grauviolett); }
+
+  .pacs-knopf.breit, .pacs-knopf-neben.breit { width: 100%; box-sizing: border-box; }
+  .pacs-knopf.breit { margin-top: 8px; }
+  .pacs-knopf-neben.breit { margin-top: 10px; }
+
+  .meldung { min-height: 20px; font-size: 13px; margin: 12px 0 0; color: var(--pacs-schrift-neben); }
+  .meldung.fehler { color: #F08080; }
+  .meldung.gut { color: var(--pacs-gruen); }
+
+  .trenner { display: flex; align-items: center; gap: 10px; margin: 20px 0 14px; }
+  .trenner div { flex: 1; height: 1px; background: #1F2630; }
+  .trenner span { font-size: 12px; color: var(--pacs-schrift-gedaempft); }
+
+  .sozial { display: flex; gap: 10px; opacity: .45; }
+  .sozial button {
+    flex: 1;
+    background: var(--pacs-flaeche);
+    border: 1px solid #2A3340;
+    border-radius: 8px;
+    color: var(--pacs-schrift-neben);
+    font-size: 14px;
+    font-family: inherit;
+    padding: 10px;
+    cursor: default;
+  }
+  .spaeter { font-size: 12px; color: var(--pacs-schrift-gedaempft); margin-top: 8px; }
+
+  .ohne {
+    display: inline-block;
+    margin-top: 24px;
+    font-size: 14px;
+    color: var(--pacs-schrift-neben);
+    border-bottom: 1px solid var(--pacs-rand-graugruen);
+    padding-bottom: 2px;
+    cursor: pointer;
+    background: none;
+    border-top: none; border-left: none; border-right: none;
+    font-family: inherit;
+  }
+
+  .konto-zeile {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: left;
+    font-size: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid #1F2630;
+  }
+  .konto-zeile .titel { color: var(--pacs-schrift-gedaempft); }
+  .muenze { width: 20px; height: 20px; vertical-align: -4px; margin-right: 4px; }
+
+  .malen-kopf { display: flex; justify-content: space-between; align-items: baseline; margin-top: 24px; text-align: left; }
+  #leinwand { display: block; margin: 12px auto 0; border: 1px solid #2A3340; border-radius: 8px; background: var(--pacs-flaeche); touch-action: none; cursor: crosshair; }
+  .palette { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px; }
+  .palette button { width: 24px; height: 24px; border-radius: 6px; border: 1px solid #2A3340; cursor: pointer; padding: 0; font-size: 12px; color: var(--pacs-schrift-neben); background: transparent; }
+  .palette button.an { outline: 2px solid var(--pacs-violett); }
+  .malen-info { font-size: 13px; color: var(--pacs-schrift-neben); margin-top: 12px; min-height: 18px; }
+  .malen-info.fehler { color: #F08080; }
+  .malen-info.gut { color: var(--pacs-gruen); }
+  .malen-knoepfe { display: flex; gap: 10px; margin-top: 10px; }
+  .malen-knoepfe button { flex: 1; }
+  .pacs-knopf:disabled, .pacs-knopf-neben:disabled { opacity: .35; cursor: default; }
+  .versteckt { display: none !important; }
+</style>
+</head>
+<body class="pacs-seite">
+  <div class="pacs-fleck-violett"></div>
+  <div class="pacs-fleck-gruen"></div>
+
+  <main class="karte" id="anmeldung">
+    <img class="logo" src="logo.png" alt="PaCs-Logo">
+    <h1>Dein PaCs-Konto</h1>
+    <p class="unter">Nimm deinen Fortschritt überall mit –<br>auf dem Handy und am Computer.</p>
+
+    <input class="feld" type="email" id="email" placeholder="E-Mail" autocomplete="email">
+    <input class="feld" type="password" id="passwort" placeholder="Passwort" autocomplete="current-password">
+
+    <button class="pacs-knopf breit" id="knopf-anmelden">Anmelden</button>
+    <button class="pacs-knopf-neben breit" id="knopf-erstellen">Konto erstellen</button>
+
+    <p class="meldung" id="meldung"></p>
+
+    <div class="trenner"><div></div><span>oder</span><div></div></div>
+
+    <div class="sozial">
+      <button type="button" disabled> Apple</button>
+      <button type="button" disabled>ⓖ Google</button>
+    </div>
+    <p class="spaeter">kommt später dazu</p>
+
+    <button class="ohne" id="knopf-ohne">Ohne Konto weitermachen</button>
+  </main>
+
+  <main class="karte versteckt" id="konto">
+    <img class="logo" src="logo.png" alt="PaCs-Logo">
+    <h1 id="gruss">Hallo!</h1>
+    <p class="unter">Du bist angemeldet. Dein Fortschritt<br>wandert ab jetzt mit dir mit.</p>
+
+    <div class="konto-zeile"><span class="titel">PACS</span><span><img class="muenze" src="muenze.png" alt="PACS-Münze"><span id="zeile-pacs"></span></span></div>
+    <div class="konto-zeile"><span class="titel">Name</span><span id="zeile-name"></span></div>
+    <div class="konto-zeile"><span class="titel">E-Mail</span><span id="zeile-email"></span></div>
+    <div class="konto-zeile"><span class="titel">Dabei seit</span><span id="zeile-seit"></span></div>
+
+    <div class="malen-kopf">
+      <span style="font-size:15px; font-weight:500;">Avatar-Malen</span>
+      <span style="font-size:12px; color:var(--pacs-schrift-gedaempft);">1 PACS pro Pixel</span>
+    </div>
+    <canvas id="leinwand" width="320" height="320"></canvas>
+    <div class="palette" id="palette"></div>
+    <p class="malen-info" id="malen-info"></p>
+    <div class="malen-knoepfe">
+      <button class="pacs-knopf-neben" id="knopf-verwerfen" disabled>Verwerfen</button>
+      <button class="pacs-knopf" id="knopf-bestaetigen" disabled>Bestätigen</button>
+    </div>
+
+    <button class="pacs-knopf-neben breit" id="knopf-name" style="margin-top:22px">Name ändern</button>
+    <button class="pacs-knopf-neben breit" id="knopf-abmelden">Abmelden</button>
+    <p class="meldung" id="meldung-konto"></p>
+  </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+  const PACS_URL = "https://kgfxzrtgjwhjqlhdbvky.supabase.co";
+  const PACS_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtnZnh6cnRnandoanFsaGRidmt5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEyODMwMDIsImV4cCI6MjA5Njg1OTAwMn0.Bn4NvVjMi3TOoqSuXG8UvN-rX5eNMqlRNQD4hNmf5NY";
+  const sb = supabase.createClient(PACS_URL, PACS_ANON);
+
+  const $ = id => document.getElementById(id);
+
+  function melde(text, art) {
+    const m = $("meldung");
+    m.textContent = text;
+    m.className = "meldung" + (art ? " " + art : "");
+  }
+
+  function deutscherFehler(f) {
+    const t = (f && f.message) || "";
+    if (t.includes("Invalid login credentials")) return "E-Mail oder Passwort stimmt nicht.";
+    if (t.includes("already registered")) return "Diese E-Mail hat schon ein Konto – melde dich oben an.";
+    if (t.includes("at least 6 characters")) return "Das Passwort braucht mindestens 6 Zeichen.";
+    if (t.includes("valid email") || t.includes("invalid format")) return "Bitte eine richtige E-Mail-Adresse eintippen.";
+    return "Das hat nicht geklappt: " + t;
+  }
+
+  const FARBEN = {
+    "0": "#0B0F14", "1": "#F4F4F5", "2": "#9CA3AF", "3": "#4B5563",
+    "4": "#E24B4A", "5": "#D85A30", "6": "#E8C35A", "7": "#34D399",
+    "8": "#1D6E4E", "9": "#4FC3E8", "a": "#3E7CB9", "b": "#2B3B8F",
+    "c": "#A78BFA", "d": "#ED93B1", "e": "#7A4A21", "f": "#E8B88A"
+  };
+  const LEER = "-".repeat(4096);
+  let bestaetigt = LEER, vorschau = LEER, werkzeug = "1";
+  const leinwand = $("leinwand"), ctx = leinwand.getContext("2d");
+
+  (function bauePalette() {
+    let html = "";
+    for (const z in FARBEN) {
+      html += '<button data-z="' + z + '" style="background:' + FARBEN[z] + '"' + (z === werkzeug ? ' class="an"' : '') + ' aria-label="Farbe"></button>';
+    }
+    html += '<button data-z="-" aria-label="Radierer">✕</button>';
+    $("palette").innerHTML = html;
+    $("palette").onclick = e => {
+      const knopf = e.target.closest("button");
+      if (!knopf) return;
+      werkzeug = knopf.dataset.z;
+      [...$("palette").children].forEach(k => k.classList.toggle("an", k === knopf));
+    };
+  })();
+
+  function maleLeinwand() {
+    ctx.clearRect(0, 0, 320, 320);
+    for (let i = 0; i < 4096; i++) {
+      const z = vorschau[i];
+      if (z === "-") continue;
+      ctx.fillStyle = FARBEN[z];
+      ctx.fillRect((i % 64) * 5, Math.floor(i / 64) * 5, 5, 5);
+    }
+    ctx.strokeStyle = "rgba(255,255,255,0.06)";
+    ctx.lineWidth = 1;
+    for (let g = 8; g < 64; g += 8) {
+      ctx.beginPath(); ctx.moveTo(g * 5 + .5, 0); ctx.lineTo(g * 5 + .5, 320); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, g * 5 + .5); ctx.lineTo(320, g * 5 + .5); ctx.stroke();
+    }
+    zeigeMalInfo();
+  }
+
+  function malKosten() {
+    let kosten = 0, anders = false;
+    for (let i = 0; i < 4096; i++) {
+      if (vorschau[i] !== bestaetigt[i]) {
+        anders = true;
+        if (vorschau[i] !== "-") kosten++;
+      }
+    }
+    return { kosten, anders };
+  }
+
+  function zeigeMalInfo(text, art) {
+    const m = $("malen-info");
+    if (text) { m.textContent = text; m.className = "malen-info " + (art || ""); return; }
+    const { kosten, anders } = malKosten();
+    m.className = "malen-info";
+    m.textContent = anders
+      ? "Vorschau: " + kosten + " Pixel gemalt – Bestätigen ist endgültig."
+      : "Male erst als Vorschau – bezahlt wird beim Bestätigen.";
+    $("knopf-bestaetigen").disabled = !anders;
+    $("knopf-bestaetigen").textContent = anders && kosten > 0 ? "Bestätigen (" + kosten + " PACS)" : "Bestätigen";
+    $("knopf-verwerfen").disabled = !anders;
+  }
+
+  let malt = false;
+  function malePunkt(e) {
+    const r = leinwand.getBoundingClientRect();
+    const x = Math.floor((e.clientX - r.left) / r.width * 64);
+    const y = Math.floor((e.clientY - r.top) / r.height * 64);
+    if (x < 0 || x > 63 || y < 0 || y > 63) return;
+    const i = y * 64 + x;
+    if (vorschau[i] === werkzeug) return;
+    vorschau = vorschau.slice(0, i) + werkzeug + vorschau.slice(i + 1);
+    maleLeinwand();
+  }
+  leinwand.addEventListener("pointerdown", e => { malt = true; leinwand.setPointerCapture(e.pointerId); malePunkt(e); });
+  leinwand.addEventListener("pointermove", e => { if (malt) malePunkt(e); });
+  leinwand.addEventListener("pointerup", () => { malt = false; });
+
+  $("knopf-verwerfen").onclick = () => { vorschau = bestaetigt; maleLeinwand(); };
+
+  $("knopf-bestaetigen").onclick = async () => {
+    const { kosten } = malKosten();
+    zeigeMalInfo("Einen Moment …");
+    const { data, error } = await sb.rpc("avatar_bestaetigen", { neu: vorschau });
+    if (error) {
+      const t = error.message.includes("nicht genug PACS")
+        ? "Nicht genug PACS – du brauchst " + kosten + "."
+        : "Das hat nicht geklappt: " + error.message;
+      zeigeMalInfo(t, "fehler");
+      $("knopf-bestaetigen").disabled = false; $("knopf-verwerfen").disabled = false;
+      return;
+    }
+    bestaetigt = vorschau;
+    $("zeile-pacs").textContent = data.stand;
+    maleLeinwand();
+    if (data.kosten > 0) zeigeMalInfo(data.kosten + " PACS bezahlt – dein Werk ist verewigt.", "gut");
+  };
+
+  async function zeigeKonto(user) {
+    const { data: konto } = await sb.from("konten").select("*").eq("id", user.id).single();
+    $("gruss").textContent = "Hallo, " + ((konto && konto.name) || "du") + "!";
+    $("zeile-pacs").textContent = konto ? konto.pacs : "–";
+    bestaetigt = (konto && konto.avatar_malen && konto.avatar_malen.length === 4096) ? konto.avatar_malen : LEER;
+    vorschau = bestaetigt;
+    maleLeinwand();
+    $("zeile-name").textContent = (konto && konto.name) || "–";
+    $("zeile-email").textContent = user.email;
+    $("zeile-seit").textContent = konto
+      ? new Date(konto.erstellt).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" })
+      : "–";
+    $("anmeldung").classList.add("versteckt");
+    $("konto").classList.remove("versteckt");
+  }
+
+  function zeigeAnmeldung() {
+    $("konto").classList.add("versteckt");
+    $("anmeldung").classList.remove("versteckt");
+    melde("");
+  }
+
+  $("knopf-anmelden").onclick = async () => {
+    melde("Einen Moment …");
+    const { data, error } = await sb.auth.signInWithPassword({
+      email: $("email").value.trim(),
+      password: $("passwort").value
+    });
+    if (error) return melde(deutscherFehler(error), "fehler");
+    zeigeKonto(data.user);
+  };
+
+  $("knopf-erstellen").onclick = async () => {
+    melde("Konto wird erstellt …");
+    const { data, error } = await sb.auth.signUp({
+      email: $("email").value.trim(),
+      password: $("passwort").value
+    });
+    if (error) return melde(deutscherFehler(error), "fehler");
+    melde("Willkommen bei PaCs!", "gut");
+    zeigeKonto(data.user);
+  };
+
+  $("knopf-abmelden").onclick = async () => {
+    await sb.auth.signOut();
+    zeigeAnmeldung();
+  };
+
+  $("knopf-name").onclick = async () => {
+    const { data } = await sb.auth.getUser();
+    if (!data.user) return;
+    const neu = prompt("Wie möchtest du heißen?");
+    if (!neu || !neu.trim()) return;
+    const { error } = await sb.from("konten").update({ name: neu.trim() }).eq("id", data.user.id);
+    const m = $("meldung-konto");
+    if (error) { m.textContent = "Ändern hat nicht geklappt."; m.className = "meldung fehler"; return; }
+    m.textContent = "Name geändert."; m.className = "meldung gut";
+    zeigeKonto(data.user);
+  };
+
+  $("knopf-ohne").onclick = () => {
+    melde("Alles klar – die PaCs-Apps kannst du auch ohne Konto nutzen.", "gut");
+  };
+
+  sb.auth.onAuthStateChange((ereignis, sitzung) => {
+    setTimeout(() => {
+      if (sitzung && sitzung.user) zeigeKonto(sitzung.user);
+    }, 0);
+  });
+</script>
+</body>
+</html>
