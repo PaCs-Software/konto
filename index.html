@@ -128,7 +128,7 @@
       <button type="button" class="an" id="knopf-apple"> Mit Apple anmelden</button>
     </div>
     <div class="sozial">
-      <button type="button" class="aus" disabled>ⓖ Mit Google (kommt bald)</button>
+      <button type="button" class="an" id="knopf-google">ⓖ Mit Google anmelden</button>
     </div>
 
     <button class="ohne" id="knopf-ohne">Ohne Konto weitermachen</button>
@@ -356,6 +356,15 @@
       options: { redirectTo: window.location.href.split("#")[0] }
     });
     if (error) melde("Apple-Anmeldung hat nicht geklappt: " + error.message, "fehler");
+  };
+
+  $("knopf-google").onclick = async () => {
+    melde("Weiter zu Google …");
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.href.split("#")[0] }
+    });
+    if (error) melde("Google-Anmeldung hat nicht geklappt: " + error.message, "fehler");
   };
 
   sb.auth.onAuthStateChange((ereignis, sitzung) => {
